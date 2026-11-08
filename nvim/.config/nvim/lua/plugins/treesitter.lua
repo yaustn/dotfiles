@@ -30,6 +30,8 @@ return {
 				"gdscript",
 				"godot_resource",
 				"gdshader",
+				"yaml",
+				"dockerfile",
 			})
 
 			vim.treesitter.language.register("tsx", "typescriptreact")
