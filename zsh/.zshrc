@@ -2,11 +2,12 @@ export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="robbyrussell"
 CASE_SENSITIVE="true"
-ENABLE_CORRECTION="true"
+ENABLE_CORRECTION="false"
 
 setopt HIST_IGNORE_DUPS         # Ignore duplicate commands in history
 setopt HIST_SAVE_NO_DUPS        # Do not write duplicates to history file
 setopt SHARE_HISTORY            # Share history across terminals
+setopt CORRECT                  # Correct command names only, not arguments (e.g. go test ./...)
 
 HISTFILE=$HOME/.zsh_history
 HISTSIZE=110000
