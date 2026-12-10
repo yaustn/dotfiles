@@ -45,18 +45,29 @@ return {
 		event = "VeryLazy",
 		opts = {
 			modes = { insert = true, command = true, terminal = false },
-			-- skip autopair when next character is one of these
-			skip_next = [=[[%w%%%'%[%"%.%`%$]]=],
-			-- skip autopair when the cursor is inside these treesitter nodes
-			skip_ts = { "string" },
-			-- skip autopair when next character is closing pair
-			-- and there are more closing pairs than opening pairs
-			skip_unbalanced = true,
-			-- better deal with markdown code blocks
-			markdown = true,
 		},
-		config = function()
-			require("mini.pairs").setup()
+		config = function(_, opts)
+			local mini_pairs = require("mini.pairs")
+			mini_pairs.setup(opts)
+
+			-- closeopen (used for quotes) delegates to open, so wrapping open covers both.
+			-- An odd number of unescaped quotes before the cursor means we are closing a quote,
+			-- so insert a single quote instead of a pair.
+			local quotes = { ['"'] = true, ["'"] = true, ["`"] = true }
+			local open = mini_pairs.open
+			mini_pairs.open = function(pair, neigh_pattern)
+				local quote = pair:sub(1, 1)
+				if not quotes[quote] or vim.fn.mode() ~= "i" then
+					return open(pair, neigh_pattern)
+				end
+				local col = vim.api.nvim_win_get_cursor(0)[2]
+				local before = vim.api.nvim_get_current_line():sub(1, col):gsub("\\.", "")
+				local _, count = before:gsub(vim.pesc(quote), "")
+				if count % 2 == 1 then
+					return quote
+				end
+				return open(pair, neigh_pattern)
+			end
 		end,
 	},
 	{
